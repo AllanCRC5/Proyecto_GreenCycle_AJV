@@ -28,7 +28,7 @@ class TreeCareController extends Controller
 
             if ($authorization->denied()) {
                 return response()->json([
-                    'message' => 'El recurso solicitado no existe.',
+                    'message' => 'The requested resource does not exist.',
                     'code' => 'NOT_FOUND',
                 ], Response::HTTP_NOT_FOUND);
             }
@@ -36,7 +36,7 @@ class TreeCareController extends Controller
             // Si el árbol ya está muerto, no permitimos cuidarlo.
             if ($tree->status === TreeStatus::DEAD) {
                 return response()->json([
-                    'message' => 'El árbol ha muerto.',
+                    'message' => 'The tree has died.',
                     'code' => 'TREE_DEAD',
                 ], Response::HTTP_CONFLICT);
             }
@@ -44,7 +44,7 @@ class TreeCareController extends Controller
             // Solo los árboles activos pueden recibir cuidados.
             if ($tree->status !== TreeStatus::ACTIVE) {
                 return response()->json([
-                    'message' => 'El árbol no está activo.',
+                    'message' => 'The tree is not active.',
                     'code' => 'TREE_NOT_ACTIVE',
                 ], Response::HTTP_CONFLICT);
             }
@@ -52,9 +52,9 @@ class TreeCareController extends Controller
             // Comprobamos el cooldown antes de modificar el árbol.
             if ($tree->isInCooldown()) {
                 return response()->json([
-                    'message' => 'El árbol todavía está en cooldown.',
+                    'message' => 'The tree is still on cooldown.',
                     'code' => 'CARE_COOLDOWN',
-                    'retry_at' => $tree->next_care_at,
+                    'retry_at' => $tree->next_care_at->toIso8601String(),
                 ], Response::HTTP_CONFLICT);
             }
 
@@ -64,7 +64,7 @@ class TreeCareController extends Controller
             // Si el deterioro mató al árbol, no permitimos cuidarlo.
             if ($tree->status === TreeStatus::DEAD) {
                 return response()->json([
-                    'message' => 'El árbol ha muerto.',
+                    'message' => 'The tree has died.',
                     'code' => 'TREE_DEAD',
                 ], Response::HTTP_CONFLICT);
             }
@@ -74,7 +74,8 @@ class TreeCareController extends Controller
             // Aplicamos el cuidado y guardamos el progreso.
             $tree->applyCare();
 
-            return new TreeResource($tree->refresh());
+            return response()->json([ 'message' => 'The tree has been cared.', 'data' => (new TreeResource($tree->refresh()))]);
+
         });
     }
 }

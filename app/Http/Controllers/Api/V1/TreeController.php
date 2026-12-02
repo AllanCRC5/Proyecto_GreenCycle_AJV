@@ -78,21 +78,24 @@ class TreeController extends Controller
         if ($result === null) {
             return response()->json([
                 'code' => 'TREE_LIMIT_REACHED',
-                'message' => 'Has alcanzado el límite de árboles activos.',
+                'message' => 'You have reached the limit for active trees.',
             ], 409);
         }
 
-        return (new TreeResource($result))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return response()->json([
+        'message' => 'Tree created successfully.',
+        'data' => (new TreeResource($result))->resolve(),
+        ], Response::HTTP_CREATED);
     }
+
+
 
     public function show(Tree $tree)
     {
         if ((int) $tree->user_id !== (int) request()->user()->id) {
             return response()->json([
                 'code' => 'NOT_FOUND',
-                'message' => 'El recurso solicitado no existe.',
+                'message' => 'The requested resource does not exist.',
             ], Response::HTTP_NOT_FOUND);
         }
 
